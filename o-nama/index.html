@@ -5,6 +5,10 @@ const dev = false;
 
     // Zapamti izabrani jezik; service worker za offline meni.
     document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-jezik]'); if (a) try { localStorage.setItem('zeks-jezik', a.dataset.jezik); } catch {} });
+    // Ponuda instalacije stiže jednom, ubrzo nakon učitavanja, dok otok menija možda još nije ni pokrenut. Hvata se
+    // ovdje i čuva; ekran praćenja narudžbe je pokaže kao dugme (MenuApp, window.__zeksInstal).
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__zeksInstal = e; dispatchEvent(new Event('zeks-instal')); });
+    addEventListener('appinstalled', () => { window.__zeksInstal = null; dispatchEvent(new Event('zeks-instal')); });
     if ('serviceWorker' in navigator && !dev) addEventListener('load', () => navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(() => {}));
     const mm = document.getElementById('mob-meni');
     if (mm) {
